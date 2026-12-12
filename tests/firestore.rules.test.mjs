@@ -17,6 +17,10 @@ before(async () => {
       setDoc(doc(db, 'warehouses/USA'), { name: 'Estados Unidos', active: true }),
       setDoc(doc(db, 'warehouses/MEX'), { name: 'México', active: true }),
       setDoc(doc(db, 'products/product'), { cost: 100 }),
+      setDoc(doc(db, 'inventory/product_USA'), { productId: 'product', warehouseId: 'USA', available: 10 }),
+      setDoc(doc(db, 'inventory/product_MEX'), { productId: 'product', warehouseId: 'MEX', available: 5 }),
+      setDoc(doc(db, 'stockMovements/movement_USA'), { productId: 'product', warehouseId: 'USA', quantity: 10 }),
+      setDoc(doc(db, 'stockMovements/movement_MEX'), { productId: 'product', warehouseId: 'MEX', quantity: 5 }),
     ])
   })
 })
@@ -34,7 +38,11 @@ test('rules require active matching claims and warehouse authorization', async (
   await assertFails(getDoc(doc(us, 'warehouses/MEX')))
   await assertFails(getDoc(doc(staleClaims, 'warehouses/USA')))
   await assertFails(getDoc(doc(disabled, 'warehouses/USA')))
-  await assertFails(getDoc(doc(us, 'products/product')))
+  await assertSucceeds(getDoc(doc(us, 'products/product')))
+  await assertSucceeds(getDoc(doc(us, 'inventory/product_USA')))
+  await assertFails(getDoc(doc(us, 'inventory/product_MEX')))
+  await assertSucceeds(getDoc(doc(us, 'stockMovements/movement_USA')))
+  await assertFails(getDoc(doc(us, 'stockMovements/movement_MEX')))
   await assertFails(setDoc(doc(us, 'warehouses/USA'), { name: 'Alterada' }))
   await assertFails(setDoc(doc(us, 'inventory/product_USA'), { quantity: 100 }))
   await assertFails(setDoc(doc(us, 'users/us'), { active: true, role: 'admin' }))

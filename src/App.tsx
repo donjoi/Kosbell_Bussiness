@@ -3,11 +3,14 @@ import type { FormEvent } from 'react'
 import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import type { User } from 'firebase/auth'
 import { doc, onSnapshot } from 'firebase/firestore'
-import { Home, LogOut, Moon, Sun, Warehouse as WarehouseIcon, WifiOff } from 'lucide-react'
+import { Boxes, Home, LogOut, Moon, Package, ScanLine, Sun, Warehouse as WarehouseIcon, WifiOff } from 'lucide-react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { registerSW } from 'virtual:pwa-register'
 import { auth, configured, db } from './lib/firebase'
 import type { Role, UserProfile, Warehouse } from './types'
+import { ProductPage } from './features/products/ProductPage'
+import { InventoryPage } from './features/inventory/InventoryPage'
+import { MovementsPage } from './features/movements/MovementsPage'
 
 const roles: Record<Role, string> = {
   admin: 'Administrador',
@@ -133,7 +136,10 @@ function Session({ user }: { user: User }) {
       <div className="brand"><span className="brand-mark">K</span><strong>Kosbell <small>Inventory</small></strong></div>
       <nav aria-label="Navegación principal">
         <Link aria-current={location.pathname === '/' ? 'page' : undefined} to="/"><Home /> Inicio</Link>
+        <Link aria-current={location.pathname.startsWith('/products') ? 'page' : undefined} to="/products"><Package /> Productos</Link>
+        <Link aria-current={location.pathname.startsWith('/inventory') ? 'page' : undefined} to="/inventory"><Boxes /> Inventario</Link>
         <Link aria-current={location.pathname === '/warehouses' ? 'page' : undefined} to="/warehouses"><WarehouseIcon /> Bodegas</Link>
+        <Link aria-current={location.pathname.startsWith('/movements') ? 'page' : undefined} to="/movements"><ScanLine /> Movimientos</Link>
       </nav>
       <div className="sidebar-footer"><p>{user.email}<br /><small>{roles[profile.role]}</small></p>
         <button className="text-button" onClick={() => setDark(!dark)}>{dark ? <Sun /> : <Moon />} {dark ? 'Modo claro' : 'Modo oscuro'}</button>
@@ -141,9 +147,12 @@ function Session({ user }: { user: User }) {
       </div>
     </aside>
     <main className="content">
-      <header><span>Mi espacio</span><h1>{location.pathname === '/warehouses' ? 'Bodegas' : 'Bienvenido a Kosbell'}</h1></header>
+      <header><span>Mi espacio</span><h1>{location.pathname === '/warehouses' ? 'Bodegas' : location.pathname === '/products' ? 'Catálogo' : location.pathname === '/inventory' ? 'Inventario' : location.pathname === '/movements' ? 'Movimientos' : 'Bienvenido a Kosbell'}</h1></header>
       <Routes>
         <Route path="/" element={<><p className="intro">Consulta las bodegas disponibles para tu cuenta.</p><WarehouseList ids={profile.warehouses} /></>} />
+        <Route path="/products" element={<ProductPage profile={profile} />} />
+        <Route path="/inventory" element={<InventoryPage profile={profile} />} />
+        <Route path="/movements" element={<MovementsPage profile={profile} />} />
         <Route path="/warehouses" element={<WarehouseList ids={profile.warehouses} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -153,7 +162,10 @@ function Session({ user }: { user: User }) {
     </main>
     <nav className="mobile-nav" aria-label="Navegación móvil">
       <Link aria-current={location.pathname === '/' ? 'page' : undefined} to="/"><Home /> Inicio</Link>
-      <Link aria-current={location.pathname === '/warehouses' ? 'page' : undefined} to="/warehouses"><WarehouseIcon /> Bodegas</Link>
+      <Link aria-current={location.pathname.startsWith('/inventory') ? 'page' : undefined} to="/inventory"><Boxes /> Inventario</Link>
+      <Link aria-current={location.pathname.startsWith('/movements') ? 'page' : undefined} to="/movements"><ScanLine /> Escanear</Link>
+      <Link aria-current={location.pathname.startsWith('/movements') ? 'page' : undefined} to="/movements"><ScanLine /> Movimientos</Link>
+      <Link aria-current={location.pathname === '/products' || location.pathname === '/warehouses' ? 'page' : undefined} to="/products"><Package /> Más</Link>
       <button onClick={() => setDark(!dark)}>{dark ? <Sun /> : <Moon />} Tema</button>
       <button onClick={() => auth && signOut(auth)}><LogOut /> Salir</button>
     </nav>

@@ -11,11 +11,16 @@
     "test:rules": "firebase emulators:exec --only firestore --project demo-kosbell \"node --test tests/firestore.rules.test.mjs\""
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.15",
+    "@zxing/browser": "^0.2.1",
     "firebase": "^13.5.0",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-hook-form": "^7.93.0",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

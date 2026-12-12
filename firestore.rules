@@ -22,6 +22,22 @@ service cloud.firestore {
         && warehouseId in request.auth.token.warehouses;
       allow list, write: if false;
     }
+    match /products/{productId} {
+      allow read: if active();
+      allow write: if false;
+    }
+    match /inventory/{balanceId} {
+      allow read: if active()
+        && resource.data.warehouseId in profile().warehouses
+        && resource.data.warehouseId in request.auth.token.warehouses;
+      allow write: if false;
+    }
+    match /stockMovements/{movementId} {
+      allow read: if active()
+        && resource.data.warehouseId in profile().warehouses
+        && resource.data.warehouseId in request.auth.token.warehouses;
+      allow write: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

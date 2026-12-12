@@ -1,10 +1,10 @@
 # Kosbell Inventory
 
-Base de la **Fase 1**, no un sistema de inventario terminado ni listo para producción. PWA React/TypeScript con acceso por correo y contraseña de Firebase Authentication, recuperación de contraseña, sesión persistente, lectura de bodegas autorizadas, navegación adaptable, tema claro/oscuro y caché de Firestore para datos previamente consultados. No hay registro público.
+Base funcional de las **Fases 1 y 2**. Incluye PWA React/TypeScript, acceso por correo y contraseña de Firebase Authentication, recuperación de contraseña, sesión persistente, catálogo de productos y existencias por bodega, entradas y salidas auditables mediante Cloud Functions, navegación adaptable, tema claro/oscuro y caché de Firestore. No hay registro público.
 
 Las reglas deniegan todas las escrituras del cliente y todo acceso a las colecciones que aún no se han implementado. El perfil activo y las bodegas asignadas en Firestore deben coincidir con los custom claims del token. Storage está completamente cerrado. La interfaz no otorga permisos: las reglas los verifican. No se incluyen credenciales privadas en la aplicación.
 
-**Pendiente:** administración de empleados desde la aplicación, Cloud Functions y App Check obligatorio en backend, catálogo, existencias, operaciones, transferencias, escáner, reportes y demás fases; tampoco hay pruebas de extremo a extremo ni validación en dispositivos reales. No usar para operaciones reales hasta implementar y verificar estas funciones. La caché offline puede conservar información en un dispositivo compartido incluso después de cerrar sesión; no utilizarla para información sensible en dispositivos compartidos. Una desactivación no puede invalidar datos ya guardados sin conexión.
+**Pendiente:** administración de empleados desde la aplicación, transferencias, ventas, lotes, escáner, conteos, reportes y las verificaciones finales de producción; tampoco hay pruebas de extremo a extremo ni validación en dispositivos reales. No usar para operaciones reales hasta completar el sistema y verificar las funciones críticas. La caché offline puede conservar información en un dispositivo compartido incluso después de cerrar sesión; no utilizarla para información sensible en dispositivos compartidos. Una desactivación no puede invalidar datos ya guardados sin conexión.
 
 ## Requisitos e instalación
 
@@ -25,7 +25,7 @@ cp .env.example .env.local
 firebase emulators:start --project demo-kosbell
 ```
 
-La aplicación conecta Authentication a `127.0.0.1:9099` y Firestore a `127.0.0.1:8080`. El proyecto `demo-kosbell` evita acceder a recursos reales; para usar los emuladores, los valores no vacíos de configuración pueden ser identificadores de prueba y `VITE_FIREBASE_PROJECT_ID` debe ser `demo-kosbell`. En un teléfono físico, `127.0.0.1` apunta al teléfono, no al ordenador. La interfaz del emulador está en `http://127.0.0.1:4000`. App Check se omite explícitamente al usar emuladores.
+La aplicación conecta Authentication a `127.0.0.1:9099`, Firestore a `127.0.0.1:8080` y Functions a `127.0.0.1:5001`. Antes de iniciar los emuladores, compila el backend con `cd functions && npm run build`. El proyecto `demo-kosbell` evita acceder a recursos reales; para usar los emuladores, los valores no vacíos de configuración pueden ser identificadores de prueba y `VITE_FIREBASE_PROJECT_ID` debe ser `demo-kosbell`. En un teléfono físico, `127.0.0.1` apunta al teléfono, no al ordenador. La interfaz del emulador está en `http://127.0.0.1:4000`. App Check se omite explícitamente al usar emuladores.
 
 ## Primer administrador
 
