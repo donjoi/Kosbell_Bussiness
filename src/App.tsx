@@ -162,11 +162,11 @@ function Session({ user }: { user: User }) {
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(Boolean(auth))
   const [online, setOnline] = useState(navigator.onLine)
   const [update, setUpdate] = useState<(() => void) | null>(null)
   useEffect(() => {
-    if (!auth) { setLoading(false); return }
+    if (!auth) return
     return onAuthStateChanged(auth, next => { setUser(next); setLoading(false) })
   }, [])
   useEffect(() => {

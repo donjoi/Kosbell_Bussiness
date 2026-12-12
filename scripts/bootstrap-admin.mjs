@@ -15,16 +15,29 @@ const auth = getAuth()
 const user = await auth.getUserByEmail(email)
 if (user.disabled) throw new Error('El usuario está desactivado en Firebase Authentication.')
 const existing = await db.collection('users').where('role', '==', 'admin').limit(1).get()
-if (!existing.empty) throw new Error('Ya existe un administrador. No se modificó ninguna cuenta.')
 
 const warehouses = ['USA', 'MEX']
 await db.runTransaction(async transaction => {
   const marker = db.doc('settings/bootstrap')
-  if ((await transaction.get(marker)).exists) throw new Error('La inicialización ya fue realizada.')
+  const profile = db.doc(`users/${user.uid}`)
+  const markerSnapshot = await transaction.get(marker)
+  const profileSnapshot = await transaction.get(profile)
+  if (markerSnapshot.exists) {
+    if (markerSnapshot.get('uid') !== user.uid || profileSnapshot.get('active') !== true ||
+        profileSnapshot.get('role') !== 'admin') {
+      throw new Error('La inicialización ya fue realizada.')
+    }
+    return
+  }
+  if (!existing.empty || profileSnapshot.exists) throw new Error('Ya existe un administrador o perfil. No se modificó ninguna cuenta.')
+  const usa = db.doc('warehouses/USA')
+  const mex = db.doc('warehouses/MEX')
+  const [usaSnapshot, mexSnapshot] = await Promise.all([transaction.get(usa), transaction.get(mex)])
+  if (usaSnapshot.exists || mexSnapshot.exists) throw new Error('Las bodegas ya existen. No se sobrescribirán.')
   transaction.set(marker, { initializedAt: FieldValue.serverTimestamp(), uid: user.uid })
-  transaction.set(db.doc(`users/${user.uid}`), { active: true, role: 'admin', warehouses, canViewCosts: true })
-  transaction.set(db.doc('warehouses/USA'), { name: 'Estados Unidos', active: true })
-  transaction.set(db.doc('warehouses/MEX'), { name: 'México', active: true })
+  transaction.set(profile, { active: true, role: 'admin', warehouses, canViewCosts: true })
+  transaction.set(usa, { name: 'Estados Unidos', active: true })
+  transaction.set(mex, { name: 'México', active: true })
 })
 await auth.setCustomUserClaims(user.uid, { ...user.customClaims, role: 'admin', warehouses })
 await auth.revokeRefreshTokens(user.uid)
