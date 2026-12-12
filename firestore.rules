@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function active() {
+      return signedIn() && profile().active == true
+        && request.auth.token.role == profile().role
+        && profile().role in ['admin', 'operator_us', 'operator_mx'];
+    }
+    match /users/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+    match /warehouses/{warehouseId} {
+      allow get: if active()
+        && warehouseId in profile().warehouses
+        && warehouseId in request.auth.token.warehouses;
+      allow list, write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
